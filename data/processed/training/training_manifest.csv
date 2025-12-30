@@ -1,0 +1,7 @@
+image_path,mask_path
+data\processed\training\images\ha_giang_small_test_0000.tif,data\processed\training\masks\ha_giang_small_test_0000.png
+data\processed\training\images\ha_giang_small_test_0001.tif,data\processed\training\masks\ha_giang_small_test_0001.png
+data\processed\training\images\ha_giang_small_test_0002.tif,data\processed\training\masks\ha_giang_small_test_0002.png
+data\processed\training\images\ha_giang_small_test_0003.tif,data\processed\training\masks\ha_giang_small_test_0003.png
+data\processed\training\images\ha_giang_small_test_0004.tif,data\processed\training\masks\ha_giang_small_test_0004.png
+data\processed\training\images\ha_giang_small_test_0005.tif,data\processed\training\masks\ha_giang_small_test_0005.png

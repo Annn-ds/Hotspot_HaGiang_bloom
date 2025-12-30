@@ -1,0 +1,27 @@
+species_name: "Cherry Blossom"
+display_name: "Hoa Anh Đào"
+
+# Trọng số cho các biến môi trường (tổng = 1.0)
+weights:
+  co2: 0.20          # Nồng độ CO2
+  temperature: 0.35   # Nhiệt độ
+  humidity: 0.25      # Độ ẩm
+  ndvi: 0.20          # NDVI
+
+# Ngưỡng KQ score để chấp nhận điểm nóng
+threshold:
+  kq_min: 0.60    # Đã điều chỉnh cho demo data
+  kq_max: 1.01
+
+# Khoảng giá trị lý tưởng cho từng biến
+optimal_ranges:
+  co2: [390, 420]           # ppm
+  temperature: [10, 20]      # °C (mát hơn)
+  humidity: [40, 60]         # % (khô hơn)
+  ndvi: [0.5, 0.75]
+
+# Mô tả
+description: |
+  Hoa anh đào (Cherry Blossom) phát triển tốt ở vùng cao, khí hậu ôn đới mát.
+  Thời kỳ ra hoa: Tháng 3-4 tại Đà Lạt, Lâm Đồng.
+  Nhiệt độ mát là yếu tố quan trọng (trọng số 0.35).

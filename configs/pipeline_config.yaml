@@ -1,0 +1,125 @@
+# Complete Pipeline Configuration
+# Cấu hình toàn bộ pipeline từ A đến Z
+
+pipeline_name: "Flower Bloom Hotspot Detection - Ha Giang Buckwheat 2024"
+description: "Complete pipeline for detecting and validating buckwheat flower bloom hotspots"
+
+# ====== GRID CONFIGURATION ======
+grid:
+  bounds: [104.5, 22.0, 106.0, 23.5]  # [lon_min, lat_min, lon_max, lat_max] - Ha Giang region
+  cell_size: 0.1  # degrees (~11.1 km)
+  output_path: "data/grid/master_grid.geojson"
+
+# ====== SENTINEL-2 (Google Earth Engine) ======
+sentinel2:
+  gee_project_id: "genial-upgrade-467713-n9"  # ⚠️ THAY ĐỔI THEO PROJECT CỦA BẠN
+  scale: 10  # meters (resolution)
+  output_dir: "data/raw/sentinel2"
+  
+  aois:
+    - name: "ha_giang_tam_giac_mach"
+      bbox: [104.948, 23.05, 105.45, 23.274]
+      start_date: "2024-10-01"
+      end_date: "2024-11-30"
+      description: "Ha Giang Buckwheat Fields - Main AOI"
+    
+    - name: "dong_van_karst"
+      bbox: [105.2, 23.2, 105.5, 23.4]
+      start_date: "2024-10-15"
+      end_date: "2024-11-15"
+      description: "Dong Van Karst Plateau - Secondary AOI"
+
+# ====== ENVIRONMENTAL DATA (NASA GES DISC) ======
+environmental:
+  # Credentials set
+  earthdata_username: "thienan1010"
+  earthdata_password: "Binthienan10102006@@"
+  
+  date_range:
+    start: "2024-01-01"
+    end: "2024-12-31"
+  
+  output_dir: "data/raw/environmental"
+  unified_output: "data/processed/unified_dataset.parquet"
+  
+  datasets:
+    co2:
+      name: "OCO2_L2_CO2Prior_11.2"
+      description: "OCO-2 CO2 concentration"
+    temperature:
+      name: "TRPSDL2TATMAIRSFS_1"
+      description: "TROPESS AIRS-Aqua Temperature"
+    humidity:
+      name: "LPRM_AMSR2_DS_A_SOILM3_001"
+      description: "AMSR2 Soil Moisture"
+
+# ====== MODEL 1 TRAINING (U-Net) ======
+training:
+  model1_config: "configs/training_config.yaml"
+  model1_output: "models/pretrained/model.pt"
+  
+  training_data:
+    images_dir: "data/processed/training/images"
+    masks_dir: "data/processed/training/masks"
+    manifest: "data/processed/training/training_manifest.csv"
+  
+  hyperparameters:
+    batch_size: 16
+    learning_rate: 0.0001
+    num_epochs: 100
+    early_stopping_patience: 15
+    device: "cuda"
+
+# ====== MODEL 2 VALIDATION (Environmental) ======
+model2:
+  species_config: "configs/species/buckwheat.yaml"
+  method: "cv"  # 'cv' for Coefficient of Variation, 'original' for beta-based
+  
+  weights:  # Will be loaded from species config, this is for reference
+    co2: 0.15
+    temperature: 0.40
+    humidity: 0.25
+    ndvi: 0.20
+  
+  thresholds:
+    kq_min: 0.60
+    kq_max: 1.01
+
+# ====== INFERENCE PIPELINE ======
+inference:
+  model1_path: "models/pretrained/model.pt"
+  species_config: "configs/species/buckwheat.yaml"
+  grid_path: "data/grid/master_grid.geojson"
+  env_data_path: "data/processed/unified_dataset.parquet"
+  input_image: "data/raw/sentinel2/ha_giang_tam_giac_mach_7ch.tif"
+  output_geojson: "outputs/geojson/hotspots.geojson"
+  device: "cuda"
+  
+  tiling:
+    tile_size: 256
+    overlap: 32
+
+# ====== OUTPUT SETTINGS ======
+outputs:
+  geojson_dir: "outputs/geojson"
+  visualizations_dir: "outputs/visualizations"
+  reports_dir: "outputs/reports"
+  
+  geojson_properties:
+    - hotspot_id
+    - species
+    - kq_score
+    - m_score
+    - co2_alpha
+    - temperature_alpha
+    - humidity_alpha
+    - ndvi_alpha
+    - grid_cell_id
+    - detection_date
+    - validation_status
+
+# ====== LOGGING ======
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_file: "logs/pipeline.log"
+  tensorboard_dir: "logs/tensorboard"

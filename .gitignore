@@ -1,0 +1,104 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Data files (too large for git)
+data/raw/
+data/processed/training/images/
+data/processed/training/masks/
+data/processed/training/images_augmented/
+data/processed/training/masks_augmented/
+data/processed/training/raw_composites/
+*.tif
+*.tiff
+*.h5
+*.hdf5
+*.nc
+*.parquet
+
+# Model checkpoints (use Git LFS or release page)
+models/checkpoints/*.pt
+models/checkpoints/*.pth
+models/pretrained/*.pt
+models/pretrained/*.pth
+!models/checkpoints/.gitkeep
+!models/pretrained/.gitkeep
+
+# Outputs
+outputs/geojson/*.geojson
+outputs/visualizations/*.html
+!outputs/geojson/.gitkeep
+!outputs/visualizations/.gitkeep
+
+# Logs
+logs/
+*.log
+training_log.txt
+
+# Credentials (NEVER commit these!)
+.env
+credentials.yaml
+*_credentials.json
+earthdata_credentials.txt
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# System files
+.cache/
+.pytest_cache/
+.coverage
+htmlcov/

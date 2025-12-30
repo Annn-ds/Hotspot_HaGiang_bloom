@@ -1,0 +1,131 @@
+# Cấu hình Huấn luyện Model 1 (U-Net Segmentation)
+
+# Thông tin chung
+experiment_name: "unet_flower_hotspot_detection"
+seed: 42
+
+# Đường dẫn dữ liệu
+data:
+  train_images_dir: "data/processed/training/images"
+  train_masks_dir: "data/processed/training/masks"
+  val_images_dir: "data/processed/validation/images"
+  val_masks_dir: "data/processed/validation/masks"
+  
+  # Tỷ lệ train/val split (nếu chưa chia sẵn)
+  val_split: 0.2
+  
+  # Kích thước chip ảnh
+  image_size: 256
+  
+  # Số kênh đầu vào
+  in_channels: 7  # [Red, Green, Blue, NIR, NDVI, EVI, SAVI]
+
+# Kiến trúc mô hình
+model:
+  architecture: "UNet"
+  encoder_name: "resnet34"  # Backbone: resnet34, resnet50, efficientnet-b0, etc.
+  encoder_weights: "imagenet"  # Pretrained weights
+  classes: 1  # Binary segmentation (hotspot vs background)
+  activation: "sigmoid"
+
+# Augmentation
+augmentation:
+  enable: true
+  
+  # Geometric transforms
+  horizontal_flip: true
+  vertical_flip: true
+  rotate_limit: 45
+  scale_limit: 0.1
+  
+  # Color/Intensity transforms
+  brightness_limit: 0.2
+  contrast_limit: 0.2
+  
+  # Probability
+  aug_probability: 0.5
+
+# Training hyperparameters
+training:
+  # Optimizer
+  optimizer: "AdamW"
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  
+  # Learning rate scheduler
+  scheduler: "ReduceLROnPlateau"
+  scheduler_params:
+    mode: "min"
+    factor: 0.5
+    patience: 5
+    min_lr: 0.000001
+  
+  # Loss function
+  loss: "combined"  # BCE + Dice
+  loss_weights:
+    bce: 0.5
+    dice: 0.5
+  
+  # Batch size
+  batch_size: 16
+  num_workers: 4
+  
+  # Epochs
+  max_epochs: 100
+  early_stopping_patience: 15
+  
+  # Gradient
+  gradient_clip: 1.0
+
+# Validation
+validation:
+  # Metrics để theo dõi
+  metrics:
+    - "iou"          # Intersection over Union
+    - "dice"         # Dice coefficient
+    - "precision"
+    - "recall"
+    - "f1_score"
+  
+  # Threshold cho binary prediction
+  threshold: 0.5
+  
+  # Validation frequency
+  val_every_n_epochs: 1
+
+# Checkpointing
+checkpointing:
+  save_dir: "models/checkpoints"
+  save_best_only: true
+  monitor: "val_iou"
+  mode: "max"
+  save_top_k: 3
+
+# Logging
+logging:
+  log_dir: "logs"
+  log_every_n_steps: 10
+  
+  # TensorBoard
+  use_tensorboard: true
+  
+  # Weights & Biases (optional)
+  use_wandb: false
+  wandb_project: "flower_hotspot_detection"
+
+# Hardware
+hardware:
+  device: "cuda"  # cuda or cpu
+  mixed_precision: true  # Use automatic mixed precision (AMP)
+  deterministic: false   # Deterministic mode (slower but reproducible)
+
+# Post-processing
+postprocessing:
+  # Kích thước tối thiểu của hotspot (pixels)
+  min_hotspot_area: 100
+  
+  # Morphological operations
+  morphology:
+    enable: true
+    kernel_size: 3
+    operation: "open"  # open, close, dilate, erode

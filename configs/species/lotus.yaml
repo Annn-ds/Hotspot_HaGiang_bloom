@@ -1,0 +1,23 @@
+species_name: "Lotus"
+display_name: "Hoa Sen"
+
+weights:
+  co2: 0.10
+  temperature: 0.20
+  humidity: 0.60     # Độ ẩm rất quan trọng với sen (môi trường nước)
+  ndvi: 0.10
+
+threshold:
+  kq_min: 0.75
+  kq_max: 1.01
+
+optimal_ranges:
+  co2: [380, 410]
+  temperature: [25, 35]
+  humidity: [80, 95]
+  ndvi: [0.5, 0.75]
+
+description: |
+  Hoa sen (Lotus) là loài thủy sinh, phát triển tốt ở môi trường ẩm ướt.
+  Thời kỳ ra hoa: Tháng 5-8.
+  Độ ẩm là yếu tố quan trọng nhất (trọng số 0.60).

@@ -1,0 +1,7 @@
+image_path,mask_path,hotspot_percentage,num_blobs
+data\processed\training\images\ha_giang_small_test_0000.tif,data\processed\training\masks\ha_giang_small_test_0000.png,17.27294921875,35
+data\processed\training\images\ha_giang_small_test_0001.tif,data\processed\training\masks\ha_giang_small_test_0001.png,17.99468994140625,35
+data\processed\training\images\ha_giang_small_test_0002.tif,data\processed\training\masks\ha_giang_small_test_0002.png,17.90924072265625,35
+data\processed\training\images\ha_giang_small_test_0003.tif,data\processed\training\masks\ha_giang_small_test_0003.png,16.290283203125,28
+data\processed\training\images\ha_giang_small_test_0004.tif,data\processed\training\masks\ha_giang_small_test_0004.png,15.8843994140625,32
+data\processed\training\images\ha_giang_small_test_0005.tif,data\processed\training\masks\ha_giang_small_test_0005.png,18.44940185546875,29

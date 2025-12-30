@@ -1,0 +1,27 @@
+species_name: "Lotus"
+display_name: "Hoa Sen"
+
+# Trọng số cho các biến môi trường (tổng = 1.0)
+weights:
+  co2: 0.10          # Nồng độ CO2
+  temperature: 0.30   # Nhiệt độ
+  humidity: 0.40      # Độ ẩm (quan trọng nhất)
+  ndvi: 0.20          # NDVI
+
+# Ngưỡng KQ score để chấp nhận điểm nóng
+threshold:
+  kq_min: 0.60    # Đã điều chỉnh cho demo data
+  kq_max: 1.01
+
+# Khoảng giá trị lý tưởng cho từng biến
+optimal_ranges:
+  co2: [380, 410]           # ppm
+  temperature: [25, 35]      # °C (ấm hơn)
+  humidity: [70, 90]         # % (ẩm hơn)
+  ndvi: [0.7, 0.9]
+
+# Mô tả
+description: |
+  Hoa sen (Lotus) phát triển tốt ở vùng nước, khí hậu nhiệt đới.
+  Thời kỳ ra hoa: Tháng 6-8 tại Đồng bằng sông Hồng.
+  Độ ẩm là yếu tố quan trọng nhất (trọng số 0.40).

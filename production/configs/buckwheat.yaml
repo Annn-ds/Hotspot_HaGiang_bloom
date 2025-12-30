@@ -1,0 +1,29 @@
+species_name: "Buckwheat"
+display_name: "Hoa Tam Giác Mạch"
+
+# Trọng số cho các biến môi trường (tổng = 1.0)
+weights:
+  co2: 0.15          # Nồng độ CO2
+  temperature: 0.40   # Nhiệt độ
+  humidity: 0.25      # Độ ẩm
+  ndvi: 0.20          # NDVI
+
+# Ngưỡng KQ score để chấp nhận điểm nóng
+# KQ = weighted sum của alpha values
+# Expected range: 0.60-1.0 (normalized scale)
+threshold:
+  kq_min: 0.60    # Minimum weighted score (đã điều chỉnh cho demo data)
+  kq_max: 1.01    # Maximum weighted score
+
+# Khoảng giá trị lý tưởng cho từng biến (tùy chọn, dùng cho phân tích)
+optimal_ranges:
+  co2: [400, 420]           # ppm
+  temperature: [15, 25]      # °C
+  humidity: [50, 70]         # %
+  ndvi: [0.6, 0.85]
+
+# Mô tả
+description: |
+  Hoa tam giác mạch (Buckwheat) phát triển tốt ở vùng cao, khí hậu ôn đới.
+  Thời kỳ ra hoa: Tháng 10-11 tại miền Bắc Việt Nam.
+  Nhiệt độ là yếu tố quan trọng nhất (trọng số 0.40).

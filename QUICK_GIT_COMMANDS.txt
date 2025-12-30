@@ -1,0 +1,48 @@
+# Quick Git Commands for Hyperspectral_Flower_Blooming
+
+# =====================================================
+# FIRST TIME SETUP (Run once)
+# =====================================================
+
+cd D:\Neural_Nova_2
+
+git init
+git config user.name "Thiên Ân"
+git config user.email "thienan1010@gmail.com"
+
+# =====================================================
+# INITIAL COMMIT
+# =====================================================
+
+git add .
+git commit -m "Initial commit: U-Net flower detection pipeline - Model 1 only for research"
+
+# =====================================================
+# CONNECT TO GITHUB
+# =====================================================
+
+git remote add origin https://github.com/Noiceboi/Hyperspectral_Flower_Blooming.git
+git branch -M main
+git push -u origin main
+
+# =====================================================
+# SUBSEQUENT UPDATES (After changes)
+# =====================================================
+
+git status
+git add .
+git commit -m "Your commit message here"
+git push origin main
+
+# =====================================================
+# OPTIONAL: GIT LFS FOR LARGE MODEL FILES
+# =====================================================
+
+git lfs install
+git lfs track "*.pt"
+git lfs track "models/checkpoints/*.pt"
+git add .gitattributes
+git commit -m "chore: Setup Git LFS for model files"
+git add models/checkpoints/best.pt
+git commit -m "feat: Add trained model (93.4MB)"
+git push origin main

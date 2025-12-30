@@ -1,0 +1,130 @@
+# Map Tile Configuration
+# Configure tile providers and API keys
+
+# Default provider (no API key needed)
+default_provider: 'openstreetmap'
+
+# Tile Providers
+providers:
+  
+  # OpenStreetMap (FREE, no API key)
+  openstreetmap:
+    name: 'OpenStreetMap'
+    tiles: 'OpenStreetMap'
+    attribution: 'OpenStreetMap contributors'
+    api_key_required: false
+    rate_limit: 'fair_usage'
+    use_case: 'research, education, small apps'
+    cost: 'free'
+  
+  # ESRI Satellite (FREE, no API key)
+  esri_satellite:
+    name: 'ESRI World Imagery'
+    tiles: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    api_key_required: false
+    rate_limit: 'unlimited'
+    use_case: 'satellite imagery'
+    cost: 'free'
+  
+  # ESRI Topographic (FREE, no API key)
+  esri_topo:
+    name: 'ESRI Topographic'
+    tiles: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
+    attribution: 'Tiles © Esri'
+    api_key_required: false
+    rate_limit: 'unlimited'
+    use_case: 'terrain, topography'
+    cost: 'free'
+  
+  # CartoDB (FREE, no API key)
+  cartodb_positron:
+    name: 'CartoDB Positron'
+    tiles: 'CartoDB positron'
+    attribution: 'Map tiles by CartoDB'
+    api_key_required: false
+    rate_limit: 'fair_usage'
+    use_case: 'clean, minimal style'
+    cost: 'free'
+  
+  # Mapbox (PREMIUM, requires API key)
+  mapbox_satellite:
+    name: 'Mapbox Satellite'
+    tiles: 'https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/{z}/{x}/{y}?access_token={api_key}'
+    attribution: 'Map data © Mapbox'
+    api_key_required: true
+    api_key_env: 'MAPBOX_TOKEN'  # Environment variable name
+    rate_limit: '50000/month (free tier)'
+    use_case: 'high-resolution satellite, custom styles'
+    cost: '$0-5 per 1000 requests'
+    signup_url: 'https://www.mapbox.com/'
+  
+  # Thunderforest (PREMIUM, requires API key)
+  thunderforest_outdoors:
+    name: 'Thunderforest Outdoors'
+    tiles: 'https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey={api_key}'
+    attribution: 'Maps © Thunderforest, Data © OpenStreetMap contributors'
+    api_key_required: true
+    api_key_env: 'THUNDERFOREST_API_KEY'
+    rate_limit: '100000/month'
+    use_case: 'outdoor activities, hiking'
+    cost: '€20/month'
+    signup_url: 'https://www.thunderforest.com/pricing/'
+  
+  # Google Maps (PREMIUM, requires API key)
+  google_satellite:
+    name: 'Google Satellite'
+    tiles: 'http://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'  # Unofficial, use official API instead
+    attribution: 'Map data © Google'
+    api_key_required: true
+    api_key_env: 'GOOGLE_MAPS_API_KEY'
+    rate_limit: '$200 free credit/month'
+    use_case: 'commercial apps, high-quality imagery'
+    cost: '$7 per 1000 requests'
+    signup_url: 'https://console.cloud.google.com/google/maps-apis/'
+    note: 'Requires Google Cloud account and billing setup'
+
+# API Keys (set via environment variables or .env file)
+# Example .env file:
+#   MAPBOX_TOKEN=pk.eyJ1...
+#   THUNDERFOREST_API_KEY=your-api-key
+#   GOOGLE_MAPS_API_KEY=AIza...
+
+# Usage policy
+usage_policy:
+  openstreetmap:
+    - 'Fair usage policy applies'
+    - 'Set proper User-Agent header'
+    - 'Do not bulk download tiles'
+    - 'Commercial use >10K users/day requires alternative'
+    - 'See https://operations.osmfoundation.org/policies/tiles/'
+  
+  esri:
+    - 'Free for any use case'
+    - 'No attribution modification'
+    - 'See https://www.esri.com/en-us/legal/terms/full-master-agreement'
+  
+  mapbox:
+    - 'Free tier: 50K requests/month'
+    - 'Attribution required'
+    - 'See https://www.mapbox.com/pricing/'
+
+# Recommendations by use case
+recommendations:
+  research_education:
+    primary: 'openstreetmap'
+    satellite: 'esri_satellite'
+    terrain: 'esri_topo'
+    
+  small_commercial:  # <10K users/day
+    primary: 'openstreetmap'
+    satellite: 'esri_satellite'
+    
+  large_commercial:  # >10K users/day
+    primary: 'mapbox_satellite'
+    satellite: 'mapbox_satellite'
+    fallback: 'thunderforest_outdoors'
+    
+  offline_deployment:
+    primary: 'self_hosted_osm'
+    note: 'Requires tile server setup'
