@@ -179,6 +179,15 @@ run_pipeline.py                     # Script end-to-end
 - **Dice Coefficient:** 2×TP / (2×TP + FP + FN)
 - **Precision:** TP / (TP + FP)
 - **Recall:** TP / (TP + FN)
+- **Cross-validation reporting:** Báo cáo mean ± std across k folds để phản ánh uncertainty tốt hơn trong bối cảnh dữ liệu nhỏ
+
+| Metric | Reporting format | Interpretation |
+|--------|------------------|----------------|
+| IoU | mean ± std across folds | Fold-level generalization estimate |
+| Dice | mean ± std across folds | Fold-level overlap stability |
+| F1 | mean ± std across folds | Same as Dice for binary segmentation |
+
+*Ghi chú: sau khi chuyển sang k-fold cross-validation, uncertainty được diễn giải bằng biến thiên giữa các fold thay vì bootstrap trên một validation split rất nhỏ.*
 
 ### Model 2
 - **Acceptance Rate:** % điểm nóng được accept

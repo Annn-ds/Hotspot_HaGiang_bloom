@@ -18,7 +18,7 @@ data:
   image_size: 256
   
   # Số kênh đầu vào
-  in_channels: 7  # [Red, Green, Blue, NIR, NDVI, EVI, SAVI]
+  in_channels: 6  # [B2 Blue, B3 Green, B4 Red, B8 NIR, SAVI, EVI]
 
 # Kiến trúc mô hình
 model:
@@ -79,6 +79,9 @@ training:
 
 # Validation
 validation:
+  mode: "kfold"
+  k_folds: 3
+
   # Metrics để theo dõi
   metrics:
     - "iou"          # Intersection over Union

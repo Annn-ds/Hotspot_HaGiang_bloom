@@ -333,6 +333,8 @@ Augmentation:
 | **Training Time** | 4 hours | RTX 3090, 66 samples |
 | **Inference Time** | 1.5 sec | Per 256×256 tile (GPU) |
 
+Reported validation metrics are summarized across k-fold cross-validation as mean ± std to reflect uncertainty in the small-data setting.
+
 ---
 
 ## 📦 Data Format

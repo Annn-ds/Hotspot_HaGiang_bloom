@@ -194,7 +194,7 @@ class GEESentinel2Processor:
         
         return img.addBands([ari, ndvi, evi, savi, ndre])
     
-    def export_7channel_geotiff(
+    def export_6channel_geotiff(
         self,
         aoi: ee.Geometry,
         start_date: str,
@@ -204,7 +204,7 @@ class GEESentinel2Processor:
         composite_method: str = 'median'
     ):
         """
-        Export 7-channel GeoTIFF: [B3, B4, B5, B8, ARI_proxy, NDVI, EVI]
+        Export 6-channel GeoTIFF: [B2, B3, B4, B8, SAVI, EVI]
         
         Args:
             aoi: Area of Interest
@@ -214,7 +214,7 @@ class GEESentinel2Processor:
             scale: Resolution in meters (default 10m)
             composite_method: 'median', 'mean', or 'mosaic'
         """
-        logger.info(f"Exporting 7-channel GeoTIFF: {start_date} to {end_date}")
+        logger.info(f"Exporting 6-channel GeoTIFF: {start_date} to {end_date}")
         
         # Get collection
         ic = self.get_s2_collection(aoi, start_date, end_date)
@@ -232,7 +232,7 @@ class GEESentinel2Processor:
         
         # Add VIs
         ic = ic.map(self.add_vegetation_indices)
-        
+
         # Composite
         if composite_method == 'median':
             composite = ic.median()
@@ -241,14 +241,14 @@ class GEESentinel2Processor:
         else:  # mosaic
             composite = ic.mosaic()
         
-        # Select 7 channels theo thứ tự Model 1 expect
-        # Channels: B3(Green), B4(Red), B5(RedEdge), B8(NIR), ARI_proxy, NDVI, EVI
-        image_7ch = composite.select(['B3', 'B4', 'B5', 'B8', 'ARI_proxy', 'NDVI', 'EVI'])
+        # Select 6 channels theo thứ tự Model 1 expect
+        # Channels: B2(Blue), B3(Green), B4(Red), B8(NIR), SAVI, EVI
+        image_6ch = composite.select(['B2', 'B3', 'B4', 'B8', 'SAVI', 'EVI'])
         
         # Export to local
         logger.info(f"Downloading to: {output_path}")
         geemap.ee_export_image(
-            image_7ch,
+            image_6ch,
             filename=output_path,
             scale=scale,
             region=aoi,

@@ -33,10 +33,10 @@ class SyntheticDataGenerator:
     
     def compute_spectral_indices(self, image: np.ndarray) -> dict:
         """
-        Compute spectral indices từ 7-channel image
+        Compute spectral indices từ 6-channel image
         
         Args:
-            image: (7, H, W) - [B2, B3, B4, B8, B5, B6, B7]
+            image: (6, H, W) - [B2, B3, B4, B8, SAVI, EVI]
             
         Returns:
             dict of indices
@@ -46,9 +46,8 @@ class SyntheticDataGenerator:
         green = image[1].astype(np.float32)
         red = image[2].astype(np.float32)
         nir = image[3].astype(np.float32)
-        re1 = image[4].astype(np.float32)
-        re2 = image[5].astype(np.float32)
-        re3 = image[6].astype(np.float32)
+        savi = image[4].astype(np.float32)  # Already computed
+        evi = image[5].astype(np.float32)    # Already computed
         
         # Avoid division by zero
         eps = 1e-8
@@ -59,20 +58,11 @@ class SyntheticDataGenerator:
         # GNDVI: (NIR - Green) / (NIR + Green)
         gndvi = (nir - green) / (nir + green + eps)
         
-        # NDRE: (NIR - RedEdge) / (NIR + RedEdge)
-        ndre = (nir - re1) / (nir + re1 + eps)
-        
-        # EVI: 2.5 * (NIR - Red) / (NIR + 6*Red - 7.5*Blue + 1)
-        evi = 2.5 * (nir - red) / (nir + 6*red - 7.5*blue + 1 + eps)
-        
-        # SAVI: (NIR - Red) / (NIR + Red + L) * (1 + L), L=0.5
-        L = 0.5
-        savi = (nir - red) / (nir + red + L + eps) * (1 + L)
+        # Use provided EVI and SAVI as channels for labeling
         
         return {
             'ndvi': ndvi,
             'gndvi': gndvi,
-            'ndre': ndre,
             'evi': evi,
             'savi': savi
         }

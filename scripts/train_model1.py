@@ -9,7 +9,7 @@ sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -89,7 +89,7 @@ class Trainer:
     Training manager cho Model 1
     """
     
-    def __init__(self, config: dict, manifest_csv: str):
+    def __init__(self, config: dict, manifest_csv: str, fold_name: str = "fold_1", train_indices=None, val_indices=None):
         """
         Args:
             config: Training configuration
@@ -97,6 +97,9 @@ class Trainer:
         """
         self.config = config
         self.manifest_csv = manifest_csv
+        self.fold_name = fold_name
+        self.train_indices = train_indices
+        self.val_indices = val_indices
         
         # Set random seed
         self.set_seed(config.get('seed', 42))
@@ -106,7 +109,7 @@ class Trainer:
         logger.info(f"Using device: {self.device}")
         
         # Create output directories
-        self.checkpoint_dir = Path(config['checkpointing']['save_dir'])
+        self.checkpoint_dir = Path(config['checkpointing']['save_dir']) / self.fold_name
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
         
         # Initialize model, datasets, optimizer, etc.
@@ -120,6 +123,30 @@ class Trainer:
         self.best_metric = 0.0
         self.train_losses = []
         self.val_metrics = []
+
+    def bootstrap_confidence_interval(
+        self,
+        values: np.ndarray,
+        n_bootstrap: int = 1000,
+        confidence_level: float = 0.95,
+    ) -> tuple:
+        """Compute bootstrap mean and confidence interval."""
+        values = np.asarray(values, dtype=np.float64)
+        if values.size == 0:
+            return float('nan'), float('nan'), float('nan')
+
+        rng = np.random.default_rng(self.config.get('seed', 42))
+        bootstrap_means = np.empty(n_bootstrap, dtype=np.float64)
+        n_samples = len(values)
+
+        for i in range(n_bootstrap):
+            sample = rng.choice(values, size=n_samples, replace=True)
+            bootstrap_means[i] = sample.mean()
+
+        alpha = (1.0 - confidence_level) / 2.0
+        lower = np.percentile(bootstrap_means, alpha * 100.0)
+        upper = np.percentile(bootstrap_means, (1.0 - alpha) * 100.0)
+        return float(values.mean()), float(lower), float(upper)
         
     def set_seed(self, seed: int):
         """Set random seed for reproducibility"""
@@ -140,15 +167,19 @@ class Trainer:
         image_paths = df['image_path'].tolist()
         mask_paths = df['mask_path'].tolist()
         
-        # Split train/val
-        val_split = self.config['data'].get('val_split', 0.2)
-        n_val = int(len(df) * val_split)
-        n_train = len(df) - n_val
-        
-        indices = np.arange(len(df))
-        np.random.shuffle(indices)
-        train_indices = indices[:n_train]
-        val_indices = indices[n_train:]
+        # Split train/val using supplied fold indices if present
+        if self.train_indices is not None and self.val_indices is not None:
+            train_indices = np.asarray(self.train_indices)
+            val_indices = np.asarray(self.val_indices)
+        else:
+            val_split = self.config['data'].get('val_split', 0.2)
+            n_val = int(len(df) * val_split)
+            n_train = len(df) - n_val
+
+            indices = np.arange(len(df))
+            np.random.shuffle(indices)
+            train_indices = indices[:n_train]
+            val_indices = indices[n_train:]
         
         train_image_paths = [image_paths[i] for i in train_indices]
         train_mask_paths = [mask_paths[i] for i in train_indices]
@@ -292,16 +323,15 @@ class Trainer:
                 
                 # Get predictions
                 preds = torch.sigmoid(logits) > 0.5
-                
                 all_preds.append(preds.cpu().numpy())
                 all_targets.append(masks.cpu().numpy())
-        
-        # Compute metrics
+
         all_preds = np.concatenate(all_preds)
         all_targets = np.concatenate(all_targets)
-        
+
         metrics = self.compute_metrics(all_preds, all_targets)
         metrics['val_loss'] = val_loss / len(self.val_loader)
+        metrics['n_val_tiles'] = len(self.val_dataset)
         
         return metrics
     
@@ -382,6 +412,7 @@ class Trainer:
             logger.info(f"  IoU: {metrics['iou']:.4f}")
             logger.info(f"  Dice: {metrics['dice']:.4f}")
             logger.info(f"  F1: {metrics['f1']:.4f}")
+            logger.info(f"  Validation tiles: {metrics['n_val_tiles']}")
             
             # Update scheduler
             self.scheduler.step(metrics['val_loss'])
@@ -402,15 +433,57 @@ class Trainer:
                 break
         
         logger.info("\n" + "="*60)
-        logger.info("Training Completed!")
+        logger.info(f"Training Completed! ({self.fold_name})")
         logger.info(f"Best IoU: {self.best_metric:.4f}")
         logger.info(f"Best model saved: {self.checkpoint_dir / 'best.pt'}")
         logger.info("="*60)
 
+        return {
+            'fold': self.fold_name,
+            'best_iou': self.best_metric,
+            'final_metrics': self.val_metrics[-1] if self.val_metrics else {}
+        }
+
+
+def create_k_folds(n_samples: int, k_folds: int, seed: int):
+    indices = np.arange(n_samples)
+    rng = np.random.default_rng(seed)
+    rng.shuffle(indices)
+    return np.array_split(indices, k_folds)
+
+
+def run_kfold_training(config: dict, manifest_csv: str):
+    df = pd.read_csv(manifest_csv)
+    k_folds = int(config.get('validation', {}).get('k_folds', 3))
+    k_folds = max(2, min(k_folds, len(df)))
+
+    folds = create_k_folds(len(df), k_folds, config.get('seed', 42))
+    fold_results = []
+
+    for fold_idx, val_indices in enumerate(folds, start=1):
+        train_indices = np.concatenate([fold for i, fold in enumerate(folds) if i != fold_idx - 1])
+
+        logger.info("\n" + "#" * 70)
+        logger.info(f"Starting fold {fold_idx}/{k_folds}")
+        logger.info("#" * 70)
+
+        trainer = Trainer(
+            config=config,
+            manifest_csv=manifest_csv,
+            fold_name=f"fold_{fold_idx}",
+            train_indices=train_indices,
+            val_indices=val_indices,
+        )
+        fold_result = trainer.train()
+        fold_results.append(fold_result)
+
+    return fold_results
+
 
 def main():
     parser = argparse.ArgumentParser(description="Train Model 1 (U-Net)")
-    parser.add_argument('--manifest', type=str, required=True,
+    parser.add_argument('--manifest', type=str,
+                        default='data/processed/training_6ch/training_manifest.csv',
                         help='Path to training manifest CSV')
     parser.add_argument('--config', type=str, default='configs/training_config.yaml',
                         help='Path to training config')
@@ -428,9 +501,33 @@ def main():
         logger.error(f"❌ Manifest not found: {args.manifest}")
         sys.exit(1)
     
-    # Create trainer and train
-    trainer = Trainer(config=config, manifest_csv=args.manifest)
-    trainer.train()
+    # Train
+    validation_mode = config.get('validation', {}).get('mode', 'holdout')
+    if validation_mode == 'kfold':
+        fold_results = run_kfold_training(config=config, manifest_csv=args.manifest)
+
+        ious = np.array([result['best_iou'] for result in fold_results], dtype=np.float64)
+        mean_iou = float(ious.mean())
+        std_iou = float(ious.std(ddof=1)) if len(ious) > 1 else 0.0
+
+        logger.info("\n" + "=" * 60)
+        logger.info("Cross-Validation Summary")
+        logger.info("=" * 60)
+        logger.info(f"Folds: {len(fold_results)}")
+        logger.info(f"Mean best IoU: {mean_iou:.4f} ± {std_iou:.4f}")
+        logger.info("Fold best IoU values: " + ", ".join(f"{v:.4f}" for v in ious))
+
+        summary_path = Path(config['checkpointing']['save_dir']) / 'kfold_summary.csv'
+        summary_path.parent.mkdir(parents=True, exist_ok=True)
+        summary_df = pd.DataFrame([
+            {'fold': result['fold'], 'best_iou': result['best_iou']}
+            for result in fold_results
+        ])
+        summary_df.to_csv(summary_path, index=False)
+        logger.info(f"Saved cross-validation summary: {summary_path}")
+    else:
+        trainer = Trainer(config=config, manifest_csv=args.manifest)
+        trainer.train()
 
 
 if __name__ == "__main__":

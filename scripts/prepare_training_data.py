@@ -73,14 +73,14 @@ class TrainingDataPreparer:
         logger.info(f"\n=== Downloading {aoi_name} ===")
         
         aoi = create_aoi_from_bounds(*bbox)
-        output_path = self.output_base_dir / "raw_composites" / f"{aoi_name}_7ch.tif"
+        output_path = self.output_base_dir / "raw_composites" / f"{aoi_name}_6ch.tif"
         output_path.parent.mkdir(parents=True, exist_ok=True)
         
         if output_path.exists():
             logger.info(f"⏭️  Composite already exists: {output_path}")
             return str(output_path)
         
-        self.processor.export_7channel_geotiff(
+        self.processor.export_6channel_geotiff(
             aoi=aoi,
             start_date=start_date,
             end_date=end_date,
@@ -192,6 +192,8 @@ def main():
     parser = argparse.ArgumentParser(description="Prepare training data for Model 1")
     parser.add_argument('--gee-project', type=str, default='genial-upgrade-467713-n9',
                         help='Google Cloud Project ID')
+    parser.add_argument('--output-dir', type=str, default='data/processed/training',
+                        help='Output directory for training data')
     parser.add_argument('--config', type=str, default='configs/aoi_config.yaml',
                         help='AOI configuration file (optional)')
     parser.add_argument('--tile-size', type=int, default=256,
@@ -201,8 +203,8 @@ def main():
     
     args = parser.parse_args()
     
-    # Initialize preparer
-    preparer = TrainingDataPreparer(gee_project_id=args.gee_project)
+    # Initialize preparer with output dir
+    preparer = TrainingDataPreparer(gee_project_id=args.gee_project, output_base_dir=args.output_dir)
     
     # Define AOIs - CUSTOMIZE THIS
     # 🔥 BƯỚC 1: TEST VỚI VÙNG NHỎ + DATA GẦN ĐÂY
